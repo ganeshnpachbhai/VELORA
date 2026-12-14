@@ -1,0 +1,155 @@
+{% load static %}
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+
+    <title>Manage Projects | VELORA</title>
+
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=DM+Sans:wght@400;500;600;700&family=Playfair+Display:wght@500;600;700&display=swap" rel="stylesheet">
+    <link rel="stylesheet"
+          href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.5.2/css/all.min.css">
+    <link rel="stylesheet" href="{% static 'css/style.css' %}">
+</head>
+
+<body class="dashboard-body">
+<div class="cursor-glow" id="cursorGlow" aria-hidden="true"></div>
+<div class="noise-overlay" aria-hidden="true"></div>
+
+<div class="project-management">
+
+    <div class="project-management-topbar">
+        <a href="{% url 'dashboard' %}" class="back-dashboard">
+            <i class="fa-solid fa-arrow-left"></i>
+            <span>Back to Dashboard</span>
+        </a>
+    </div>
+
+    <div class="project-management-header">
+        <div>
+            <span class="dashboard-eyebrow">PORTFOLIO MANAGER</span>
+            <h1>Manage Projects</h1>
+            <p>Add, edit, and manage your portfolio projects.</p>
+        </div>
+
+        <a href="{% url 'create_project' %}" class="project-add-btn magnetic">
+            <i class="fa-solid fa-plus"></i>
+            <span>Add Project</span>
+        </a>
+    </div>
+
+    {% if messages %}
+        {% for message in messages %}
+            <div class="form-message {{ message.tags }}" role="status">
+                <span>{{ message }}</span>
+                <button type="button" class="message-dismiss" aria-label="Dismiss message">
+                    <i class="fa-solid fa-xmark"></i>
+                </button>
+            </div>
+        {% endfor %}
+    {% endif %}
+
+    <form method="GET" class="search-form">
+        <input
+            type="text"
+            name="q"
+            placeholder="Search projects by title or category..."
+            value="{{ query }}"
+        >
+        <button type="submit" class="magnetic">
+            <i class="fa-solid fa-magnifying-glass"></i>
+            <span>Search</span>
+        </button>
+        {% if query %}
+        <a href="{% url 'project_list' %}" class="search-reset-btn">
+            <i class="fa-solid fa-xmark"></i>
+            <span>Clear</span>
+        </a>
+        {% endif %}
+    </form>
+
+    <div class="managed-project-grid">
+
+        {% for project in projects %}
+
+        <div class="managed-project-card spotlight-card">
+
+            {% if project.image %}
+                <div class="managed-project-media">
+                    <img src="{{ project.image.url }}"
+                         alt="{{ project.title }}"
+                         loading="lazy">
+                </div>
+            {% endif %}
+
+            <div class="managed-project-info">
+
+                <span>{{ project.category }}</span>
+
+                <h3>{{ project.title }}</h3>
+
+                <p>{{ project.description|truncatewords:20 }}</p>
+
+                <div class="managed-project-actions">
+
+                    <a href="{% url 'update_project' project.pk %}">
+                        <i class="fa-solid fa-pen"></i> Edit
+                    </a>
+
+                    <form method="POST"
+                          action="{% url 'delete_project' project.pk %}"
+                          onsubmit="return confirm('Delete this project?');">
+
+                        {% csrf_token %}
+
+                        <button type="submit">
+                            <i class="fa-solid fa-trash"></i> Delete
+                        </button>
+
+                    </form>
+
+                </div>
+
+            </div>
+
+        </div>
+
+        {% empty %}
+
+        <p class="no-projects">
+            No projects found. Click Add Project to create your first project.
+        </p>
+
+        {% endfor %}
+
+    </div>
+
+    {% if page_obj.has_other_pages %}
+    <div class="pagination">
+        {% if page_obj.has_previous %}
+        <a href="?q={{ query|urlencode }}&page={{ page_obj.previous_page_number }}">
+            <i class="fa-solid fa-chevron-left"></i> Previous
+        </a>
+        {% endif %}
+
+        <span>
+            Page {{ page_obj.number }} of {{ page_obj.paginator.num_pages }}
+        </span>
+
+        {% if page_obj.has_next %}
+        <a href="?q={{ query|urlencode }}&page={{ page_obj.next_page_number }}">
+            Next <i class="fa-solid fa-chevron-right"></i>
+        </a>
+        {% endif %}
+
+    </div>
+    {% endif %}
+
+</div>
+
+<script src="{% static 'js/script.js' %}" defer></script>
+</body>
+</html>

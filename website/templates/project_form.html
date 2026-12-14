@@ -1,0 +1,91 @@
+{% load static %}
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+
+    <title>{{ page_title }} | VELORA</title>
+
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=DM+Sans:wght@400;500;600;700&family=Playfair+Display:wght@500;600;700&display=swap" rel="stylesheet">
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.5.2/css/all.min.css">
+    <link rel="stylesheet" href="{% static 'css/style.css' %}">
+</head>
+
+<body class="dashboard-body">
+<div class="cursor-glow" id="cursorGlow" aria-hidden="true"></div>
+<div class="noise-overlay" aria-hidden="true"></div>
+
+<div class="project-form-container">
+
+    <a href="{% url 'project_list' %}" class="back-dashboard">
+        <i class="fa-solid fa-arrow-left"></i>
+        <span>Back to Projects</span>
+    </a>
+
+    <div class="project-form-card spotlight-card">
+
+        <span class="dashboard-eyebrow">PORTFOLIO EDITOR</span>
+        <h1>{{ page_title }}</h1>
+
+        <p class="project-form-description">
+            Enter the project information below.
+        </p>
+
+        <form method="POST" enctype="multipart/form-data">
+
+            {% csrf_token %}
+
+            {% for field in form %}
+
+                <div class="form-group">
+
+                    <label for="{{ field.id_for_label }}">
+                        {{ field.label }}
+                    </label>
+
+                    {{ field }}
+
+                    {% if field.errors %}
+                        <div class="field-error">
+                            {{ field.errors }}
+                        </div>
+                    {% endif %}
+
+                </div>
+
+            {% endfor %}
+
+            {% if project and project.image %}
+                <div class="current-project-image">
+                    <p>Current Image:</p>
+                    <img src="{{ project.image.url }}"
+                         alt="{{ project.title }}">
+                </div>
+            {% endif %}
+
+            <div class="project-form-buttons">
+
+                <button type="submit" class="project-save-btn magnetic">
+                    <i class="fa-solid fa-floppy-disk"></i>
+                    <span>Save Project</span>
+                </button>
+
+                <a href="{% url 'project_list' %}"
+                   class="project-cancel-btn">
+                    Cancel
+                </a>
+
+            </div>
+
+        </form>
+
+    </div>
+
+</div>
+
+<script src="{% static 'js/script.js' %}" defer></script>
+</body>
+</html>

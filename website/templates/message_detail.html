@@ -1,0 +1,94 @@
+{% load static %}
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Message Details | VELORA</title>
+
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=DM+Sans:wght@400;500;600;700&family=Playfair+Display:wght@500;600;700&display=swap" rel="stylesheet">
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.5.2/css/all.min.css">
+    <link rel="stylesheet" href="{% static 'css/style.css' %}">
+</head>
+<body class="dashboard-body">
+<div class="cursor-glow" id="cursorGlow" aria-hidden="true"></div>
+<div class="noise-overlay" aria-hidden="true"></div>
+
+    <main class="message-detail-container">
+
+        <a href="{% url 'dashboard' %}" class="back-dashboard">
+            <i class="fa-solid fa-arrow-left"></i>
+            <span>Back to Dashboard</span>
+        </a>
+
+        <div class="message-detail-card spotlight-card">
+
+            <div class="message-detail-header">
+                <div>
+                    <span class="dashboard-eyebrow">INBOX MESSAGE</span>
+                    <h1>Message Details</h1>
+                </div>
+                {% if contact_message.is_read %}
+                <span class="message-status read-status">
+                    <span></span> Read
+                </span>
+                {% else %}
+                <span class="message-status unread-status">
+                    <span></span> Unread
+                </span>
+                {% endif %}
+            </div>
+
+            <div class="message-field">
+                <strong>Name</strong>
+                <p>{{ contact_message.name }}</p>
+            </div>
+
+            <div class="message-field">
+                <strong>Email</strong>
+                <p>{{ contact_message.email }}</p>
+            </div>
+
+            <div class="message-field">
+                <strong>Subject</strong>
+                <p>{{ contact_message.subject }}</p>
+            </div>
+
+            <div class="message-field">
+                <strong>Message</strong>
+                <p>{{ contact_message.message|linebreaksbr }}</p>
+            </div>
+
+            <div class="message-field">
+                <strong>Received</strong>
+                <p>{{ contact_message.created_at|date:"d M Y, h:i A" }}</p>
+            </div>
+
+            <div class="message-detail-actions">
+                <form action="{% url 'toggle_message_read' contact_message.pk %}" method="POST">
+                    {% csrf_token %}
+                    <button type="submit" class="dashboard-action magnetic">
+                        {% if contact_message.is_read %}
+                        <i class="fa-solid fa-envelope"></i>
+                        <span>Mark Unread</span>
+                        {% else %}
+                        <i class="fa-solid fa-envelope-open"></i>
+                        <span>Mark Read</span>
+                        {% endif %}
+                    </button>
+                </form>
+
+                <a href="mailto:{{ contact_message.email }}?subject=Re:%20{{ contact_message.subject|urlencode }}" class="dashboard-action reply-action">
+                    <i class="fa-solid fa-reply"></i>
+                    <span>Reply via Email</span>
+                </a>
+            </div>
+
+        </div>
+    </main>
+
+<script src="{% static 'js/script.js' %}" defer></script>
+</body>
+</html>
